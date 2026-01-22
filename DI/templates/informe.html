@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block titulo %}Informe de tareas{% endblock %}
+
+{% block contenido %}
+
+<h2>
+    Filtros
+</h2>
+<div class="filtros" >
+    <form method="get" action="/informe">
+        <label>
+            Categoria:
+            <select name="categoria">
+                <option value="red" {% if estado == "red" %}selected{% endif %}>Red</option>
+                <option value="hardware" {% if estado == "hardware" %}selected{% endif %}>hardware</option>
+                <option value="software" {% if estado == "software" %}selected{% endif %}>software</option>
+            </select>
+        </label>
+
+        <label>
+            Minimo de gravedad:
+            <input type="number" name="min_gravedad" min="1" max="5" value="{{ min_gravedad }}" />
+        </label>
+
+        <button type="submit">Aplicar filtros</button>
+
+    </form>
+</div>
+
+<h2>Resumen</h2>
+<ul>
+    <li>Total de incidencias: {{ resumen.total }}</li>
+    <li>Incidencias resueltas: {{ resumen.resueltas }}</li>
+    <li>Porcentaje resueltas: {{ resumen.porcentaje }} %</li>
+</ul>
+
+<h2>
+    Incidencias filtradas
+</h2>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Titulo</th>
+            <th>Categoria</th>
+            <th>Gravedad</th>
+            <th>Resueltas</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for i in incidencias %}
+        <tr>
+            <td>{{ i.id if i.id is defined else i["id"] }}</td>
+            <td>{{ i.titulo if i.titulo is defined else i["titulo"] }}</td>
+            <td>{{ i.categoria if i.categoria is defined else i["categoria"] }}</td>
+            <td>{{ i.gravedad if i.gravedad is defined else i["gravedad"] }}</td>
+            <td>{{ i.resueltas if i.resueltas is defined else i["resueltas"] }}</td>
+        </tr>
+        {% endfor %}
+        {% if incidencias|length == 0 %}
+        <tr>
+            <td colspan="5">No hay tareas que cumplan los filtros.</td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<h2>Grafico: numero de incidencias por categoria</h2>
+<canvas id="grafico" width="800" height="300"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const labels = {{ labels | tojson }};
+  const values = {{ values | tojson }};
+
+  const ctx = document.getElementById("grafico").getContext("2d");
+  new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: "Numero de incidencias",
+          data: values,
+        },
+      ],
+    },
+  });
+</script>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</table>
+
